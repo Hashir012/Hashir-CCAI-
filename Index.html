@@ -481,8 +481,7 @@ footer{border-top:1px solid var(--border);padding:70px 0 34px;}
           <span class="project-tag">AI Education</span>
           <span class="project-num">01</span>
           <div class="mock">
-            <a href="Netlify
-https://medcrackz.netlify.app" target="_blank" rel="noopener" class="mock"><img src="project-medcrack.jpg" alt="MedCrack platform screenshot" style="width:100%;height:100%;object-fit:cover;object-position:top;"></a>
+            <a href="https://medcrackz.netlify.app" target="_blank" rel="noopener" class="mock"><img src="project-medcrack.jpg" alt="MedCrack platform screenshot" style="width:100%;height:100%;object-fit:cover;object-position:top;"></a>
           </div>
         </div>
         <div class="project-body">
@@ -677,17 +676,18 @@ https://medcrackz.netlify.app" target="_blank" rel="noopener" class="mock"><img 
         </div>
       </div>
 
-      <form class="form-card reveal" id="contactForm">
+      <form class="form-card reveal" id="contactForm" name="customer-query" method="POST" action="/Success.html" data-netlify="true">
+        <input type="hidden" name="form-name" value="customer-query">
         <div class="field">
-          <input type="text" id="cf-name" placeholder=" " required>
+          <input type="text" id="cf-name" name="name" placeholder=" " required>
           <label for="cf-name"> Name</label>
         </div>
         <div class="field">
-          <input type="email" id="cf-email" placeholder=" " required>
+          <input type="email" id="cf-email" name="email" placeholder=" " required>
           <label for="cf-email">Email Address</label>
         </div>
         <div class="field">
-          <select id="cf-budget" required>
+          <select id="cf-budget" name="budget" required>
             <option value="" disabled selected hidden> </option>
             <option>Under $1,000</option>
             <option>$1,000 – $5,000</option>
@@ -697,7 +697,7 @@ https://medcrackz.netlify.app" target="_blank" rel="noopener" class="mock"><img 
           <label for="cf-budget" class="filled">Project Budget</label>
         </div>
         <div class="field">
-          <textarea id="cf-message" placeholder=" " required></textarea>
+          <textarea id="cf-message" name="message" placeholder=" " required></textarea>
           <label for="cf-message">Tell me about  project</label>
         </div>
         <div class="submit-row">
@@ -723,7 +723,7 @@ https://medcrackz.netlify.app" target="_blank" rel="noopener" class="mock"><img 
           <a href="#about">About</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
         </div>
         <div class="footer-col">
-          <a href="resume.pdf" download id="resumeLink">Download PDF ↓</a>
+          <a href="Hashir-Emadi-Resume-3.pdf" download id="resumeLink">Download PDF ↓</a>
           </div>
       </div>
     </div>
@@ -910,37 +910,38 @@ function renderTestimonials(){
 renderTestimonials();
 
 /* ---------- CONTACT FORM ---------- */
-  <<form name="customer-query" method="POST" data-netlify="true" action="/success.html">
-
-    <input type="hidden" name="form-name" value="customer-query">
-
-    <input type="text" name="name" placeholder="Your Name" required>
-
-    <input type="email" name="email" placeholder="Your Email" required>
-
-    <input type="tel" name="phone" placeholder="Phone Number">
-
-    <textarea name="message" placeholder="Your Query" required></textarea>
-
-    <button type="submit">Send Message</button>
-
-</form>
 document.querySelectorAll('.field select').forEach(sel=>{
   sel.addEventListener('change', ()=> sel.closest('.field').classList.add('filled'));
 });
 const form = document.getElementById('contactForm');
-form.addEventListener('submit', (e)=>{
+form.addEventListener('submit', async (e)=>{
   e.preventDefault();
   const btn = document.getElementById('submitBtn');
   const note = document.getElementById('formNote');
   btn.textContent = 'Sending...';
-  setTimeout(()=>{
+  btn.disabled = true;
+
+  try {
+    const formData = new FormData(form);
+    await fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(formData).toString()
+    });
+
     btn.textContent = 'Message Sent ✓';
     note.textContent = "Thanks — I'll get back to you within 24 hours.";
     form.reset();
     document.querySelectorAll('.field').forEach(f=>f.classList.remove('filled'));
-    setTimeout(()=>{ btn.textContent = 'Send Message →'; }, 3000);
-  }, 900);
+  } catch (error) {
+    btn.textContent = 'Try Again';
+    note.textContent = 'The message could not be sent. Please try again.';
+  } finally {
+    btn.disabled = false;
+    setTimeout(()=>{
+      if (btn.textContent !== 'Try Again') btn.textContent = 'Send Message →';
+    }, 3000);
+  }
 });
 
 /* ---------- THREE.JS HERO PARTICLES ---------- */
